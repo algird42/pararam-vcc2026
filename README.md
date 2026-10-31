@@ -15,6 +15,9 @@ On held-out human embryonic stem cells, a cell type none of the sources contains
 combined scale where 0 is the standard "mean response" baseline and 1 is a technical replicate of the real experiment.
 Its strongest point is telling perturbations apart: perturbation discrimination **0.80**.
 
+The [technical report](docs/REPORT.md) covers the full study: 130 scored runs, the models that were tried and
+rejected, and why.
+
 ---
 
 ## Contents
@@ -23,7 +26,7 @@ Its strongest point is telling perturbations apart: perturbation discrimination 
 - [How it works](#how-it-works)
 - [Results](#results)
 - [Strengths and limitations](#strengths-and-limitations)
-- [What did not work](#what-did-not-work)
+- [Models compared](#models-compared)
 - [Quick start](#quick-start)
 - [Repository layout](#repository-layout)
 - [Data and licenses](#data-and-licenses)
@@ -165,21 +168,30 @@ other sources). Full table with all variants:
   four sources.
 - **Validated on one cell type.** 100 targets in H1; differences below about 0.01 in overall score are within noise.
 
-## What did not work
+## Models compared
 
-These alternatives were tested on the same held-out set and are not part of v3:
+Every alternative below was tested on held-out data, most with a stop rule fixed before the run. None beat v3 by
+more than noise. The full study, with the reasoning behind each decision, is in the
+**[technical report](docs/REPORT.md)**.
 
-| Idea | Result |
-|---|---|
-| Scale responses down (×0.3 to ×0.5) to cut MSE | Overall fell from 0.190 to 0.08–0.11: DE metrics collapse before MSE improves |
-| Blend with the mean response of all targets | 0.07–0.12: perturbations become indistinguishable |
-| Median instead of mean across sources | 0.211 against 0.243 |
-| Up-weight K562 or keep only its significant genes | 0.188–0.229 |
-| Gated mixture of experts trained on four cell lines | No gain on non-essential targets; the gain came only from essential ones |
-| Add neighbouring-gene (cis) knockdown effects | 0.189 against 0.190 |
+| Model | What it adds | Held-out result | Verdict |
+|---|---|---|---|
+| **Pararam v3, ×1.3** | four sources, equal weights | **0.243** on H1 | **final** |
+| Pararam v1 | three sources, no K562 | 0.190 on H1 | superseded |
+| Agreement-weighted v3 | source weights from cross-source agreement | 0.245 on H1 | within noise, not adopted |
+| Shrinkage toward zero or the shared response | lower MSE | 0.07–0.12 on H1 | DE metrics collapse first |
+| CRM, gated mixture of experts | learned per-target gates over sources | 0.083 vs 0.163 on strong H1 targets | wins on essential lines, loses on H1 |
+| Gene-level gradient boosting | learned per-gene corrections | 0.11 vs 0.17 on strong H1 targets | fits the essential-target regime |
+| PIE, pretrained model | gene-knowledge embeddings, no target data | cosine 0.017 vs 0.051 | below baseline even with oracle scaling |
+| Seven published models (GEARS, State, CellFlow, TxPert, scGen, CPA, PIE) | learned representations | all below same-gene transfer in a new cell line | no transfer across cell types |
+| pararam_v4, trainable transfer operator | low-rank map between contexts | 0.229 vs 0.244 on H1; structure at permutation null | no signal to learn |
+| PCA denoising of v3 | keep only shared components | 0.202 vs 0.244 on H1 | removes the useful signal |
+| sci-Plex-GxE as a fifth source | 21 more test targets | replicates at chance | failed quality control |
 
-The common lesson is that the transferable, target-specific signal for weak knockdowns is small. Better predictions
-of magnitude need data from a closer cell type or a model of the shared response, not a better combination rule.
+**Why they fail.** On targets like the test set, the target-specific response correlates at 0.002–0.02 between
+studies, against 0.10–0.13 between donors of one cell type. With that little signal to transfer, learning fits the
+essential targets or the shared response, filtering removes the signal with the noise, and pretrained models without
+measured data for the target fall back to a generic answer. Averaging independent sources discards the least.
 
 ## Quick start
 
@@ -224,8 +236,8 @@ pararam/              the model
   cells.py            single-cell simulation from real control cells
 scripts/prepare/      raw public downloads -> compact tables the model reads
 validation/           held-out H1 check: targets, genes, end-to-end script
-results/              validation scores
-docs/                 data sources, method details, figure script
+results/              H1 scores: headline table and all 49 runs
+docs/                 technical report, data sources, method, figure script
 tests/                end-to-end run on a tiny synthetic dataset
 ```
 
