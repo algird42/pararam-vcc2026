@@ -1,4 +1,4 @@
-"""End-to-end run on a tiny synthetic dataset: predict -> cells -> merge.
+"""End-to-end runs on a tiny synthetic dataset: generic predict -> cells, and the VCC flow.
     python -m pytest tests    or    python tests/test_smoke.py
 """
 import json
@@ -51,9 +51,8 @@ def test_end_to_end():
     with tempfile.TemporaryDirectory() as t:
         d = Path(t)
         cfg = make_data(d, np.random.default_rng(0))
-        for cmd in ("predict", "cells", "merge"):
-            subprocess.run([sys.executable, "-m", "pararam", cmd, "--config", str(cfg), "D", "E", "F"],
-                           cwd=ROOT, check=True)
+        run = lambda *a: subprocess.run([sys.executable, "-m", "pararam", *map(str, a)], cwd=ROOT, check=True)  # noqa: E731
+        run("vcc", "--config", cfg, "D", "E", "F")
         z = np.load(d / "out" / "pararam_D.npz", allow_pickle=True)
         assert z["delta"].shape == (7, 40) and np.isfinite(z["delta"].astype(float)).all()
         assert z["fallback_mean"].sum() == 1          # NOSRC has no source
@@ -62,6 +61,15 @@ def test_end_to_end():
         m = ad.read_h5ad(d / "out" / "cells" / "prediction_DEF.h5ad")
         assert m.shape == (3 * 7 * 400, 40)
         assert (m.obs["target_gene"].astype(str) != "non-targeting").all()
+
+        # generic interface: any control h5ad and a target list
+        ctrl = d / "vcc" / "vcc_2026_controls_final" / "context_E.h5ad"
+        (d / "t.txt").write_text("G1\nG4\nNOSRC\n")
+        run("predict", "--config", cfg, "--controls", ctrl, "--targets", d / "t.txt", "--out", d / "p.npz")
+        run("cells", "--controls", ctrl, "--pred", d / "p.npz", "--out", d / "c.h5ad", "--n-cells", 50)
+        z2 = np.load(d / "p.npz", allow_pickle=True)
+        assert list(z2["perts"]) == ["G1", "G4", "NOSRC"] and z2["fallback_mean"].tolist() == [False, False, True]
+        assert ad.read_h5ad(d / "c.h5ad").shape == (60 + 3 * 50, 40)
 
 
 if __name__ == "__main__":

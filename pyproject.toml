@@ -1,14 +1,17 @@
 [project]
 name = "pararam"
 version = "3.0.0"
-description = "Pararam v3: transfer-based perturbation response model for the Virtual Cell Challenge 2026"
+description = "Zero-shot prediction of CRISPRi transcriptional responses in an unseen cell type"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "anndata>=0.10"]
 
 [project.optional-dependencies]
-prepare = ["h5py>=3.8"]
+prepare = ["h5py>=3.8", "fsspec>=2023.1", "aiohttp>=3.8", "requests>=2.28"]
+validate = ["cell-eval2>=0.20", "pdex"]
+figures = ["matplotlib>=3.7"]
+test = ["pytest>=7"]
 
 [build-system]
 requires = ["setuptools>=68"]

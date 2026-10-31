@@ -12,10 +12,13 @@ N_CELLS = 400
 ESCAPE = 0.25
 
 
-def generate(ctrl_h5ad, pred, ctx, n_cells=N_CELLS, escape=ESCAPE, seed=0, with_controls=True):
+def generate(controls, pred, context=None, n_cells=N_CELLS, escape=ESCAPE, seed=0, n_controls=None,
+             target_col="target_gene", control_label="non-targeting"):
+    """Simulate cells for every target in `pred` from `controls` (AnnData or .h5ad path, raw counts, control cells
+    only). n_controls: how many control cells to include in the output (None = all of them, 0 = none)."""
     import anndata as ad
     rng = np.random.default_rng(seed)
-    a = ad.read_h5ad(ctrl_h5ad)
+    a = ad.read_h5ad(controls) if not isinstance(controls, ad.AnnData) else controls
     genes = np.asarray(pred["genes"]).astype(str)
     assert (np.array(a.var_names.astype(str)) == genes).all(), "gene order differs between controls and prediction"
     Cm = sp.csr_matrix(a.X).astype(np.float32)
@@ -23,7 +26,12 @@ def generate(ctrl_h5ad, pred, ctx, n_cells=N_CELLS, escape=ESCAPE, seed=0, with_
     frac = np.asarray(Cm.sum(0)).ravel() / Cm.sum()
     mean0 = np.asarray(pred["ctrl_mean"], np.float64)
     lin0 = np.expm1(mean0)
-    blocks, labels = ([Cm], ["non-targeting"] * Cm.shape[0]) if with_controls else ([], [])
+    blocks, labels = [], []
+    if n_controls is None or n_controls > 0:
+        keep = np.arange(Cm.shape[0]) if n_controls is None else rng.choice(Cm.shape[0], n_controls,
+                                                                              replace=Cm.shape[0] < n_controls)
+        blocks.append(Cm[keep])
+        labels += [control_label] * len(keep)
     D = np.asarray(pred["delta"], np.float64)
     for i, p in enumerate(np.asarray(pred["perts"]).astype(str)):
         f = np.expm1(np.clip(mean0 + D[i], 0, None)) / np.maximum(lin0, 1e-9)
@@ -42,8 +50,10 @@ def generate(ctrl_h5ad, pred, ctx, n_cells=N_CELLS, escape=ESCAPE, seed=0, with_
         blocks.append(sp.csr_matrix(X))
         labels += [p] * n_cells
     X = sp.vstack(blocks).tocsr()
-    obs = pd.DataFrame({"target_gene": pd.Categorical(labels), "context": ctx},
-                       index=[f"{ctx}_pred_{i:07d}" for i in range(len(labels))])
+    obs = pd.DataFrame({target_col: pd.Categorical(labels)}, index=[f"pred_{i:07d}" for i in range(len(labels))])
+    if context is not None:
+        obs["context"] = context
+        obs.index = f"{context}_" + obs.index
     return ad.AnnData(X, obs=obs, var=pd.DataFrame(index=genes))
 
 

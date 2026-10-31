@@ -1,10 +1,11 @@
 # Data
 
-Pararam v3 reads five inputs. Paths are set in `config.toml`. Nothing here is redistributed.
+Pararam v3 reads four public source tables, plus the unperturbed cells of the cell type to predict. Paths are
+set in `config.toml`. Nothing here is redistributed.
 
-## VCC 2026 control cells (`vcc_dir`)
+## VCC 2026 control cells (`vcc_dir`, optional)
 
-The extracted challenge download. Expected layout:
+Only for the `vcc` command. The extracted challenge download. Expected layout:
 
 ```
 vcc_2026_controls/gene_names.csv              gene order for all contexts
@@ -19,21 +20,20 @@ Only the mean log1p(CP10k) expression of the control cells is used. Terms: the c
 ## CD4+ T Perturb-seq (`cd4t_lfc`)
 
 Zhu, Dann et al., *Cell* 2026. Genome-wide CRISPRi in primary human CD4+ T cells, 10x Flex, 4 donors,
-Rest / Stim8hr / Stim48hr. Open bucket `s3://genome-scale-tcell-perturb-seq/marson2025_data/`. License: MIT.
+Rest / Stim8hr / Stim48hr. Open bucket `s3://genome-scale-tcell-perturb-seq/marson2025_data/`, no registration.
+License: MIT.
 
-Pararam uses only the log2FC layer of the published DE table (15.6 GB), read partially. Expected `.npz`:
+Pararam uses only the `log_fc` layer of `GWCD4i.DE_stats.h5ad` (DESeq2, 33,983 target × condition rows,
+10,282 genes, 11,526 targets). `scripts/prepare/extract_cd4t.py` reads it over HTTPS with range requests, so only
+that layer is downloaded (about 2.8 GB for all rows, much less with `--targets`):
 
-| key | shape | content |
-|---|---|---|
-| `target` | (rows,) | target gene of each row |
-| `cond` | (rows,) | condition of each row (Rest, Stim8hr, Stim48hr) |
-| `genes` | (genes,) | measured gene symbols |
-| `lfc` | (rows, genes) | DESeq2 log2FC, float16 |
-| `n_de` | (rows,) | number of DE genes (not used by v3) |
+```bash
+python scripts/prepare/extract_cd4t.py data/sources/cd4t_lfc.npz            # all targets
+python scripts/prepare/extract_cd4t.py data/sources/cd4t_lfc.npz --targets targets.txt
+```
 
-The original table had 33,983 target × condition rows, 10,282 genes, 11,526 targets. Rows of the same target are averaged.
-
-> The extraction script for this table is not in the repository yet.
+Output keys: `target`, `cond`, `genes`, `lfc` (rows × genes, float16), `n_de`. Rows of the same target are averaged
+over the three conditions.
 
 ## X-Atlas/Orion (`xatlas_dir`)
 

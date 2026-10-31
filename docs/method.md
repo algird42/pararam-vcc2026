@@ -2,10 +2,10 @@
 
 ## Why transfer instead of training
 
-All 300 final targets in each test context (D, E, F) are absent from the essential-gene screens of K562, RPE1,
-HepG2 and Jurkat, the lines available for training; 70–72% are close to non-essential. A model trained on those
-lines has nothing to learn about these targets. Public genome-scale screens in other cell types do measure most of
-them, so Pararam carries their responses over.
+The cell types Pararam was built for had no perturbation data, and the genes to predict were mostly non-essential,
+so they were also absent from the essential-gene screens of the cell lines available for training (K562, RPE1,
+HepG2, Jurkat). A model trained on those lines has nothing to learn about these targets. Public genome-scale screens
+in other cell types do measure most of them, so Pararam carries their responses over instead of learning a mapping.
 
 ## Fold-change transfer
 
@@ -39,9 +39,19 @@ thinned binomially; a gene that should rise gets extra Poisson counts in proport
 
 ## Validation protocol
 
-- **Cell line:** H1 human embryonic stem cells from VCC 2025 (Arc Institute), 10x Flex, the same platform as the 2026 test.
-- **Targets:** 100 targets not screened in K562, RPE1, HepG2 or Jurkat, with essentiality close to the final set
-  (68 / 24 / 8% by essentiality bins vs 70 / 20 / 10% in the final). Sources cover 98 of them.
-- **Prediction:** exactly as for the test, using only the four sources and H1 control cells as input.
-- **Scoring:** official `cell-eval` with the vcc2026 profile, 400 cells per target, on 6,197 genes (the full 14,221
-  genes did not fit in 15 GB of memory).
+`validation/run_h1.py` runs the whole check end to end.
+
+- **Cell type:** H1 human embryonic stem cells (Arc Institute Perturb-seq, 10x Flex). None of the sources contains it.
+- **Targets:** the 100 H1 targets (`validation/h1_targets.txt`) that are absent from the essential-gene screens of
+  K562, RPE1, HepG2 and Jurkat. Their essentiality mix is close to a genome-wide panel (68 / 24 / 8% across
+  essentiality bins against 70 / 20 / 10%). Sources cover 98 of them.
+- **Real cells:** 400 random cells per target and 3,000 control cells (seed 0).
+- **Prediction:** exactly as for any new cell type: only the four sources and the mean expression of the H1 control
+  cells. 400 simulated cells per target plus 1,000 control cells.
+- **Scoring:** `cell-eval2` with the vcc2026 profile, DE backend pdex, on the 6,197 genes in `validation/h1_genes.txt`
+  (the full 14,221 genes did not fit in 15 GB of memory). Each metric is rescaled so that 0 is the mean-response
+  baseline and 1 is a technical replicate.
+
+The numbers in `results/h1_validation.csv` come from the original research code. That code took the H1 control
+mean from a pseudobulk of all H1 control cells rather than from the 3,000 sampled ones, so a rerun with
+`run_h1.py` may differ slightly.
