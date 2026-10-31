@@ -1,0 +1,9 @@
+# Copy to config.toml and point the paths at your local copies of the data.
+# Relative paths are resolved against the folder of this file. See docs/data.md.
+[paths]
+vcc_dir         = "data/vcc2026/extracted"          # vcc_2026_controls/, vcc_2026_controls_final/
+cd4t_lfc        = "data/sources/cd4t_lfc.npz"
+xatlas_dir      = "data/sources/xatlas"               # hct116.npz, hek293t.npz
+feng_genomewide = "data/sources/feng_genomewide.npz"
+k562_gwps       = "data/sources/k562_sub_K562_gwps_raw_bulk_01.npz"
+out_dir         = "output"

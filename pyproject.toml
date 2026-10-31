@@ -1,0 +1,18 @@
+[project]
+name = "pararam"
+version = "3.0.0"
+description = "Pararam v3: transfer-based perturbation response model for the Virtual Cell Challenge 2026"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "anndata>=0.10"]
+
+[project.optional-dependencies]
+prepare = ["h5py>=3.8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pararam"]
