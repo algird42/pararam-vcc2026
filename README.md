@@ -15,6 +15,9 @@ four public genome-scale Perturb-seq screens in other cell types and transferred
 On held-out human embryonic stem cells, a cell type none of the sources contains, Pararam v3 scores **0.243** on a
 combined scale where 0 is the standard "mean response" baseline and 1 is a technical replicate of the real experiment.
 Its strongest point is telling perturbations apart: perturbation discrimination **0.80**.
+This is a validation score, not an untouched test score: H1 was also used to choose among a few variants, including
+the source set and the global scale (×1, ×1.3, ×1.6, which differ by 0.009), so it is slightly optimistic. With the
+scale fixed at ×1 the score is 0.235.
 
 The [technical report](docs/REPORT.md) covers the full study: 130 scored runs across all protocols (two H1 panels,
 leave-one-line-out benchmarks and proxy studies), the models that were tried and rejected, and why.
@@ -128,6 +131,8 @@ target, and there is no learned network. Details: [docs/method.md](docs/method.m
 | Pararam v1: three sources | 0.190 | 0.65 | 0.04 | 0.52 | −0.02 | −0.04 |
 | Pararam v3: four sources, ×1 | 0.235 | 0.76 | 0.05 | 0.53 | 0.10 | −0.03 |
 | **Pararam v3, ×1.3 (final)** | **0.243** | **0.80** | 0.07 | **0.57** | 0.06 | −0.06 |
+
+The ×1.3 scale was chosen on this same H1 panel, so the final row is a validation score, not an independent test.
 
 What the metrics mean:
 
