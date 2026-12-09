@@ -172,7 +172,8 @@ without any source (1 in 300) get the mean response of the others.
 | *oracle: true response* | *1.032* | 1.138 | 0.953 | 1.052 | 0.997 | 1.051 |
 
 Expression MSE is 0 (the clipped floor) for every non-oracle row; raw MSE is 2.4 for v3 against about 1.0 for the
-baseline. All 49 runs: [results/h1_all_runs.csv](../results/h1_all_runs.csv).
+baseline. All 49 protocol A runs on the original bench (a subset of the 130 scored runs; the three late
+rebuilt-bench runs below are not in it): [results/h1_all_runs.csv](../results/h1_all_runs.csv).
 
 The agreement-weighted variant (0.245) was not adopted: it adds a fitted weighting for +0.002, which is within noise.
 

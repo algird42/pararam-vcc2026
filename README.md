@@ -3,7 +3,8 @@
 **Zero-shot prediction of CRISPRi transcriptional responses in a cell type where no perturbation has been measured.**
 
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-green)
+![Data: one source non-commercial](https://img.shields.io/badge/data-one%20source%20non--commercial-orange)
 ![Model: v3](https://img.shields.io/badge/model-v3-2a78d6)
 
 Pararam takes a new cell type, given only as a few thousand unperturbed cells, and a list of genes to knock down. For each
@@ -15,8 +16,12 @@ On held-out human embryonic stem cells, a cell type none of the sources contains
 combined scale where 0 is the standard "mean response" baseline and 1 is a technical replicate of the real experiment.
 Its strongest point is telling perturbations apart: perturbation discrimination **0.80**.
 
-The [technical report](docs/REPORT.md) covers the full study: 130 scored runs, the models that were tried and
-rejected, and why.
+The [technical report](docs/REPORT.md) covers the full study: 130 scored runs across all protocols (two H1 panels,
+leave-one-line-out benchmarks and proxy studies), the models that were tried and rejected, and why.
+
+> **Licensing note.** The code is MIT. One of the four data sources, X-Atlas/Orion (Xaira Therapeutics), is
+> licensed **CC BY-NC-SA 4.0 (non-commercial)**. Check its terms before any commercial use of the model or its
+> predictions. See [Data and licenses](#data-and-licenses).
 
 ---
 
@@ -236,7 +241,7 @@ pararam/              the model
   cells.py            single-cell simulation from real control cells
 scripts/prepare/      raw public downloads -> compact tables the model reads
 validation/           held-out H1 check: targets, genes, end-to-end script
-results/              H1 scores: headline table and all 49 runs
+results/              H1 scores: headline table and the 49 runs on the main H1-100 panel (subset of the 130)
 docs/                 technical report, data sources, method, figure script
 tests/                end-to-end run on a tiny synthetic dataset
 ```
@@ -249,11 +254,14 @@ and keep only what the model needs. See [docs/data.md](docs/data.md).
 | Source | Cell type | Reference | License |
 |---|---|---|---|
 | CD4+ T Perturb-seq | primary human CD4+ T cells | Zhu, Dann et al., *Cell* 2026 | MIT |
-| X-Atlas/Orion | HCT116, HEK293T | Xaira Therapeutics, 2025 | non-commercial |
+| X-Atlas/Orion | HCT116, HEK293T | Xaira Therapeutics, 2025 | **CC BY-NC-SA 4.0 (non-commercial)** |
 | Genome-wide CRISPRi screen | iPSC | Feng et al., 2026 | see the dataset |
 | Genome-wide Perturb-seq (GWPS) | K562 | Replogle et al., *Cell* 2022 | CC BY 4.0 |
 
-Code: MIT, see [LICENSE](LICENSE).
+Code: MIT, see [LICENSE](LICENSE). **The MIT license covers the code only, not the data.** X-Atlas/Orion is
+CC BY-NC-SA 4.0: non-commercial use only, with attribution and share-alike. Predictions made with v3 include its
+signal; for commercial reuse, drop this source (a three-source variant scores 0.219 on H1 instead of 0.243) or
+get permission from Xaira Therapeutics. Check the Feng et al. dataset terms as well.
 
 ## Background
 

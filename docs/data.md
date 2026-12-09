@@ -38,7 +38,8 @@ over the three conditions.
 ## X-Atlas/Orion (`xatlas_dir`)
 
 Xaira Therapeutics, 2025. CRISPRi (ZIM3) in HCT116 and HEK293T, about 8M cells. Figshare+ 29190726.
-License: non-commercial.
+License: CC BY-NC-SA 4.0 (non-commercial, as stated on Xaira's
+[Hugging Face dataset page](https://huggingface.co/datasets/Xaira-Therapeutics/X-Atlas-Orion)).
 
 `scripts/prepare/prepare_xatlas.py` reads the PIE-format export (`meta.json`, `delta_p.npy`, `ctrl_means.npy`,
 `ctx_ids.npy`, `pert_ids.npy`) and writes `hct116.npz` and `hek293t.npz` with `genes`, `perts`,
